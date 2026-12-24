@@ -1,5 +1,5 @@
 // The mock home (dev/index.html) loads and renders without a page error.
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 
 test("mock home loads without page errors", async ({ page }) => {
   const errors = []; page.on("pageerror", e => errors.push(e.message));

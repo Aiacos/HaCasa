@@ -1,6 +1,6 @@
 // <hcn-cam-snap> live mode: an <img> on an MJPEG stream gets no event when the stream ends or stalls, so the card
 // must renew the stream itself, without a blank moment, and close it when it can't be seen (src/camsnap.js).
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 
 async function mount(page, { mode = "end", frames = 10, renew = 1500 } = {}) {
   await page.goto("/tests/cam.html");
@@ -51,4 +51,11 @@ test("removing the card closes its stream", async ({ page, request }) => {
   await expect.poll(async () => (await request.get("/streams").then(r => r.json())).open).toBe(1);
   await page.evaluate(() => document.getElementById("c").remove());
   await expect.poll(async () => (await request.get("/streams").then(r => r.json())).open).toBe(0);
+});
+
+test("a stream that never sends a frame is not renewed into a pile of connections", async ({ page, request }) => {
+  await mount(page, { mode: "stall", frames: 0, renew: 500 });   // a camera that is slow to start or silently offline
+  await page.waitForTimeout(5000);   // ~10 renewal ticks
+  const open = (await request.get("/streams").then(r => r.json())).open;
+  expect(open).toBeLessThanOrEqual(2);
 });
