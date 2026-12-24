@@ -109,8 +109,6 @@ function editable(p) {
   return PLS.items;
 }
 const isEditable = (p, uri) => !!(editable(p) || []).find(x => x.uri === uri);
-/* an opened playlist through mass_queue: tracks with length and position (1-based, what removing needs) */
-const PLT = new Map();
 function plTracks(p, x, c) {
   qask(p, "get_playlist_tracks", { uri: x.uri }).then(r => { c.items = (r.tracks || []).map(k => ({ uri: k.media_content_id, type: "track", name: k.media_title || "", artist: k.media_artist || "",
     album: k.media_album_name || "", img: okImg(k.media_image) || x.img, dur: +k.duration || 0, pos: k.position, fav: !!k.favorite, play: true })).filter(y => y.uri); })

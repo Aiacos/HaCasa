@@ -10,14 +10,14 @@
 import { html, nothing, LitElement, css } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { keyed } from "lit/directives/keyed.js";
-import { t, tn, locale, timeOpts } from "../i18n.js";
+import { t, tn, locale } from "../i18n.js";
 import { pressDir, ico } from "../cards.js";
 import { parseMeta, km } from "./photometa.js";
 import { phoRoom, phoBg, phpStyles } from "./phpage.js";
 
 /** sources that hold pictures (the domain in media-source://<domain>); cameras, TTS, radio and video libraries are left out */
 const SOURCES = ["media_source", "immich", "synology_dsm", "google_photos"];
-const CAP = 120, TTL = 15 * 60000;
+const TTL = 15 * 60000;
 /** addresses are signed for 24 h (resolve, sign_path): sign again after half of that, so a tablet that is never reloaded keeps its pictures */
 const RESIGN = 12 * 3600e3;
 const PH = { roots: null, rootsAt: 0, rootsBusy: false, nodes: new Map(), busy: new Set(), url: new Map(), urlBusy: new Set(), sig: new Map(), signed: new Map(), all: new Map(), redraw: null };

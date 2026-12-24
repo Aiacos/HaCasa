@@ -1,8 +1,8 @@
 // Agenda, appliances, history timeline and weather animation.
 import { noteError } from "./errlog.js";
 import { t, locale, timeOpts } from "./i18n.js";
-import { html, nothing } from "lit";
-import { num, relTime, isOn, unavailable } from "./util.js";
+import { html } from "lit";
+import { num, relTime, unavailable } from "./util.js";
 import { washDataState } from "./integrations/washdata.js";
 
 /* ---------- agenda (calendar.get_events with response) ---------- */

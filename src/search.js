@@ -2,7 +2,7 @@
 import { html, nothing } from "lit";
 import { anyIco } from "./cards.js";
 import { t, locale } from "./i18n.js";
-import { domain, num, isOn, unavailable, icon } from "./util.js";
+import { domain, num, unavailable, icon } from "./util.js";
 import { PAGES, pageMode } from "./pages.js";
 
 const DOM_ICON = { light: "mdi:lightbulb-outline", switch: "mdi:power-socket-eu", media_player: "mdi:speaker", cover: "mdi:window-shutter", climate: "mdi:thermostat", fan: "mdi:fan", lock: "mdi:lock-outline", vacuum: "mdi:robot-vacuum", humidifier: "mdi:air-humidifier", camera: "mdi:cctv", binary_sensor: "mdi:radiobox-marked", sensor: "mdi:gauge", scene: "mdi:palette-outline", script: "mdi:script-text-outline", automation: "mdi:robot-outline", person: "mdi:account-outline", input_boolean: "mdi:toggle-switch-outline", update: "mdi:update", weather: "mdi:weather-partly-cloudy", calendar: "mdi:calendar-blank-outline" };

@@ -7,7 +7,7 @@
 // Both layers live inside the .bg element, so they follow its slow Ken Burns drift; the effects are an SVG with the
 // photo's own size as viewBox and "slice", which is exactly what background-size: cover does.
 import { html, svg, nothing } from "lit";
-import { t, locale, timeOpts } from "./i18n.js";
+import { t } from "./i18n.js";
 import { cardCfg } from "./cards.js";
 import { labelClick } from "./util.js";
 import { photoField, imageSrc } from "./photopick.js";

@@ -7,7 +7,7 @@ import { html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { t } from "../i18n.js";
 import {
-  MA, GROUPING, ENTRY, entryId, muPlayers, target, leaderOf, groupOf, nowPlaying, heard, playsOn, pickPlayer, nowImg, seekBar, queueId, queueList, queueMoved, QU,
+  MA, GROUPING, ENTRY, entryId, muPlayers, target, leaderOf, groupOf, nowPlaying, heard, playsOn, pickPlayer, nowImg, seekBar, queueId, queueList, queueMoved,
   isNow, view, search, children, play, st, set, openIt, goBack, cover, favBtn, itemActs, queueActs, modeBtn, mmss, hm, canOpen,
   thumb, KIND, VIEWS, LIB, BAD, hue,
 } from "./musiclib.js";

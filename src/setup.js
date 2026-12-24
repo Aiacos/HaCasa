@@ -14,7 +14,6 @@ import { photoField } from "./photopick.js";
 import { saverCfg } from "./saver.js";
 import { deviceKind } from "./dynamic.js";
 import { LIB_PAGES } from "./pages.js";
-import { vpPhone } from "./util.js";
 
 /** the settings of the house (the title, the energy sensors) are an admin's */
 const house = () => !profilesOn() || isAdmin();
@@ -58,7 +57,7 @@ const tile = (p, on, cls, name, sub, pic, pick) => html`<button class=${on ? "wz
 export function setupPopup(p, pop) {
   const hass = p.hass, again = !!p.userConfig?.setupDone;
   if (pop.done) return donePopup(p);
-  const d = pop.draft || setupDefaults(p), phone = vpPhone();
+  const d = pop.draft || setupDefaults(p);
   const show = next => { p._trial = setupPatch(p.userConfig, next.draft); p.applyConfig(); p.openPopup(next); };
   const upd = patch => show({ ...pop, draft: { ...d, ...patch } });
   const touch = (k, patch) => upd({ ...patch, set: { ...d.set, [k]: true } });

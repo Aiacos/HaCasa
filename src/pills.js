@@ -5,11 +5,11 @@ import { html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { t } from "./i18n.js";
 import { isOn, unavailable } from "./util.js";
-import { ico, uico, anyIco, condHiddenBy, pressDir } from "./cards.js";
+import { uico, anyIco, condHiddenBy, pressDir } from "./cards.js";
 import { dragRows } from "./drag.js";
 import { condFields } from "./settings.js";
 import { iconInput } from "./iconpicker.js";
-import { options, entityIds, numericIds, serviceNames } from "./lists.js";
+import { options, entityIds } from "./lists.js";
 
 export const BUILTIN_PILLS = { lights: { name: "Lampen", icon: "mdi:lightbulb-outline" }, doors: { name: "Deuren & ramen", icon: "mdi:door" }, attention: { name: "Aandacht", icon: "mdi:alert-circle-outline" } };
 const isTpl = s => /\{[{%]/.test(s || "");

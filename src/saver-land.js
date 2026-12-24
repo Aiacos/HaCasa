@@ -3,7 +3,6 @@
 // and the weather outside. Four scenes. As a background one is "hacasa:art-lake", with its options behind it:
 // "hacasa:art-lake:clear:often" (a clear sky whatever the weather, many animals), so a landscape is one value wherever a
 // photo is one. "hacasa:land-lake" is from the beta that also had a realistic style; it shows the same drawing.
-import { html } from "lit";
 import { html as shtml, unsafeStatic } from "lit/static-html.js";
 import { t } from "./i18n.js";
 import { weatherOf } from "./outside.js";

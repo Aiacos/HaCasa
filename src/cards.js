@@ -4,7 +4,7 @@ import { t, locale, timeOpts } from "./i18n.js";
 import { html, nothing } from "lit";
 import { directive, Directive, PartType } from "lit/directive.js";
 import { classMap } from "lit/directives/class-map.js";
-import { icon, isOn, unavailable, num, relTime, shortDate, sinceText, domain, vpPhone, localDate, rectOf } from "./util.js";
+import { icon, isOn, unavailable, num, relTime, sinceText, domain, vpPhone, localDate, rectOf } from "./util.js";
 import { name, deviceName } from "./model.js";
 import { washDataQuiet } from "./integrations/washdata.js";
 import { mlibReady, mlibCard } from "./integrations/medialib.js";
@@ -387,9 +387,6 @@ export function climateCard(p, s, title = t("Verwarming"), detail = false) {
   const hasRail = !un && target != null;
   const hasModes = !un && modes.length > 0;
   const MI = { off: "mdi:power", heat: "mdi:fire", cool: "mdi:snowflake", auto: "mdi:autorenew", heat_cool: "mdi:autorenew", dry: "mdi:water-percent", fan_only: "mdi:fan" };
-  const presets = !cfg.noPreset ? (s.attributes.preset_modes || []) : [];
-  const pr = presets.filter(x => /^(home|away|thuis|weg)$/i.test(x)).length === 2 ? presets.filter(x => /^(home|away|thuis|weg)$/i.test(x)) : presets.slice(0, 2);
-  const PL = { home: t("Thuis"), away: t("Weg"), sleep: t("Slaap"), eco: t("Eco"), boost: t("Boost"), comfort: t("Comfort"), none: t("Geen") };
   const action = s.attributes.hvac_action ? ({ heating: t("Verwarmt"), cooling: t("Koelt"), idle: t("Rust"), off: t("Uit"), drying: t("Droogt"), fan: t("Ventileert") }[s.attributes.hvac_action] || s.attributes.hvac_action) : on ? ({ heat: t("Verwarmen"), cool: t("Koelen"), auto: t("Auto"), heat_cool: t("Auto"), dry: t("Drogen"), fan_only: t("Ventileren") }[s.state] || s.state) : t("Uit");
   const lo = num(s.attributes.min_temp) ?? 7, hi = num(s.attributes.max_temp) ?? 35, v = target != null ? Math.max(0, Math.min(100, (target - lo) / (hi - lo) * 100)) : 0;
   const setTo = val => p.call("climate", "set_temperature", { entity_id: s.entity_id, temperature: val });
@@ -773,14 +770,6 @@ function homeAllCards(p, h) {
   if ((h.lights || []).length) add("lightsall", t("Lampen"), lightsAllCard(p));
   if (muReady(p)) { const mc = muCard(p); if (mc) add("musiclib", t("Nieuw in de muziek"), mc); }
   if (phoReady(p)) { const pc = phoCard(p); if (pc) add("photolib", t("Foto's"), pc); }
-  const openCard =(key, title, all, open, popup, mdi, svg) => { const closed = all.filter(e => !open.includes(e)), nm = e => name(p.hass, e);
-    const latest = all.map(e => e.state?.last_changed).filter(Boolean).sort().at(-1);
-    return add(key, title, html`<div class=${classMap({ card: true, on: open.length > 0, foot: true })} ${pressDir(p, { tap: () => p.openPopup({ type: popup }) })}>
-      <div class="i">${ico(mdi, svg)}</div>
-      <div class="c">${open.length ? t("{n} open", { n: open.length }) : t("Dicht")}</div>
-      <div class="n">${title}</div>
-      <div class="s">${open.length ? open.slice(0, 2).map((e, i) => html`${i ? html`<br>` : nothing}<b>${nm(e)}</b> ${t("open sinds {t}", { t: relTime(e.state?.last_changed) })}`) : html`${t("Alles dicht")}${dot()}${sinceText(latest)}`}</div>
-      <div class="lbl">${footList((open.length ? closed : all).map(nm))}</div></div>`); };
   if (h.weather) add("weather", t("Weer"), weatherCard(p, h.weather));
   if (h.waste.length) add("waste", t("Afval"), wasteCard(p, h.waste));
   if (h.scenes.length) add("scenes", t("Scènes"), html`<div class="card scenes" ${pressDir(p, {})}>

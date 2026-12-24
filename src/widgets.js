@@ -12,7 +12,7 @@ import { html, svg, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { t, tn, locale, timeOpts, hourLabel } from "./i18n.js";
 import { num, domain, unavailable, isOn, vpPhone, relTime, atHome, localDate } from "./util.js";
-import { name, deviceName } from "./model.js";
+import { deviceName } from "./model.js";
 import { anyIco, inkIco, cardCfg, applianceIcon, mediaView, label, isHidden, wxExpect, APPLIANCE_ACTIVE, camStream } from "./cards.js";
 import { tw } from "./motion.js";
 import { applianceState, eventDay, eventTime, isWasteCalendar } from "./extras2.js";
@@ -33,7 +33,6 @@ const clockFig = d => { const m = clock(d).match(/^([\d:.]+)\s*(.*)$/); return m
 const minFig = m => m < 60 ? [String(Math.max(0, Math.round(m))), t("min")] : [`${Math.floor(Math.round(m) / 60)}:${String(Math.round(m) % 60).padStart(2, "0")}`, t("u")];
 const inMin = m => m < 1 ? t("nu") : m < 60 ? t("over {t}", { t: t("{m} min", { m: Math.round(m) }) }) : t("over {t}", { t: minFig(m).join(" ") });
 const n1 = (v, d = 1) => v == null ? "–" : v.toLocaleString(locale(), { maximumFractionDigits: d });
-const sameDay = (a, b) => a.toDateString() === b.toDateString();
 const dayOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const dt = () => html`<i class="dt"></i>`;
 const join = list => list.filter(Boolean).map((x, i) => html`${i ? dt() : nothing}${x}`);

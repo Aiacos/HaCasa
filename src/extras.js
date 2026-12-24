@@ -1,8 +1,6 @@
 // Notifications, energy statistics, alarm keypad and the idle screen.
-import { t, tn, locale, hourLabel } from "./i18n.js";
-import { html, nothing } from "lit";
-import { num, relTime, clock } from "./util.js";
-import { condText, condIcon } from "./cards.js";
+import { t, hourLabel } from "./i18n.js";
+import { html } from "lit";
 
 /* ---------- persistent notifications (live subscription) ---------- */
 /** Home Assistant sends the full set once ("current"), then only what changed ("added", "updated", "removed"),

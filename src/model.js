@@ -1,7 +1,7 @@
 // Turns the Home Assistant registries + states into the panel's room/home model.
 // Rooms = areas. An entity belongs to an area directly or through its device.
 import { labFill, labRooms, labHome } from "./lab.js";
-import { slug, roomSlug, domain, num, isOn, unavailable, isDown, atHome } from "./util.js";
+import { slug, roomSlug, domain, num, isOn, isDown, atHome } from "./util.js";
 import { attentionVisible, batteryNeedsAttention } from "./attention.js";
 import { t, locale } from "./i18n.js";
 import { isWashDataState, washDataParts } from "./integrations/washdata.js";

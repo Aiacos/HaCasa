@@ -7,16 +7,14 @@ import { html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { t, locale } from "./i18n.js";
 import { isAdmin, profilesOn } from "./profiles.js";
-import { domain, num, unavailable, icon, labelClick, rectOf } from "./util.js";
-import { cardFor, homeCards, findCard, anyIco, cardCfg, actionCard, showsByItself } from "./cards.js";
-import { GRAPH_HOURS } from "./graph.js";
+import { domain, num, unavailable, labelClick, rectOf } from "./util.js";
+import { homeCards, findCard, anyIco, cardCfg, actionCard, showsByItself } from "./cards.js";
 import { newAgendaKey, allCalendars } from "./agenda-card.js";
 import { iconInput } from "./iconpicker.js";
 import { options, entityIds, serviceNames } from "./lists.js";
 import { inSide, peek, commitAdd } from "./addpanel.js";
 
 export const canEdit = p => !!p.hass?.user?.is_admin;
-const DOM_ICON = { light: "mdi:lightbulb-outline", switch: "mdi:power-socket-eu", input_boolean: "mdi:toggle-switch-outline", media_player: "mdi:speaker", cover: "mdi:window-shutter", climate: "mdi:thermostat", fan: "mdi:fan", lock: "mdi:lock-outline", vacuum: "mdi:robot-vacuum", humidifier: "mdi:air-humidifier", camera: "mdi:cctv", binary_sensor: "mdi:radiobox-marked", sensor: "mdi:gauge" };
 /** keys of cards the panel makes itself (not an entity, device or template instance) */
 export const isBuiltin = key => !key.includes(".") && !key.startsWith("device:") && !key.startsWith("tpl:");
 /** template fields a template can ask for when it is placed */
@@ -170,12 +168,6 @@ export async function addKey(p, pageKey, key, { cardCfg = null, hideIn = null, h
   if (hideIn) { const pc = p.pageCfg(hideIn); await p.savePage(hideIn, { ...pc, hidden: [...new Set([...(pc.hidden || []), key])] }); }
   if (cardCfg) await p.saveCardSettings(key, cardCfg);
   if (configure) setTimeout(() => p.openCardForm(key), haArea ? 800 : 50);              // a registry change arrives through hass first
-}
-/** a new group or graph for this page: straight into the config, then its card settings */
-async function addMade(p, pageKey, kind, item) {
-  const id = (kind === "groups" ? "grp" : "gr") + Date.now().toString(36);
-  await p.saveUser({ [kind]: [...(p.userConfig?.[kind] || p.config[kind] || []), { ...item, id, room: pageKey }] });
-  p.popup = null; setTimeout(() => p.openCardForm((kind === "groups" ? "group:" : "graph:") + id), 50);
 }
 /** a new group or graph: straight into the full card editor; nothing is stored until Add, so closing it leaves no half-made card */
 const newMade = (p, pageKey, made, gd, label, back) => { const id = (made === "groups" ? "grp" : "gr") + Date.now().toString(36);

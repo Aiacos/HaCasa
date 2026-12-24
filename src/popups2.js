@@ -4,9 +4,9 @@
 import { html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { t, tn, locale, timeOpts, hourLabel } from "./i18n.js";
-import { domain, num, isOn, unavailable, relTime, sinceText, icon } from "./util.js";
-import { name, deviceName } from "./model.js";
-import { label, mediaView, canPower, condText, condIcon, condSvg, ico, cardCfg, lightCaps, dot } from "./cards.js";
+import { domain, num, isOn, unavailable, sinceText, icon } from "./util.js";
+import { deviceName } from "./model.js";
+import { label, mediaView, canPower, condText, ico, cardCfg, lightCaps } from "./cards.js";
 import { liveTick } from "./cards2.js";
 import { energyFlow, enCfg } from "./cards2.js";
 import { calendarBody, whenText } from "./calendar.js";

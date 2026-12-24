@@ -8,7 +8,7 @@
 import { html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { t } from "./i18n.js";
-import { isOn, unavailable, can, COVER, quiet } from "./util.js";
+import { unavailable, can, COVER, quiet } from "./util.js";
 import { name, deviceName } from "./model.js";
 import { applianceState } from "./extras2.js";
 import { pressDir, ico, coverText } from "./cards.js";

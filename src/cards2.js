@@ -6,11 +6,11 @@ import { classMap } from "lit/directives/class-map.js";
 import { t, tn, locale, timeOpts } from "./i18n.js";
 import { labFill } from "./lab.js";
 import { domain, num, isOn, unavailable, relTime, untilText, sinceText, slug, atHome, localDate } from "./util.js";
-import { pressDir, ico, anyIco, cardCfg, label, dot, camStream, uico, customActions, hasActs, infoCls, ovr } from "./cards.js";
+import { pressDir, ico, cardCfg, label, dot, camStream, uico, customActions, hasActs, infoCls, ovr } from "./cards.js";
 import { name } from "./model.js";
 import { tw } from "./motion.js";
 import { isAgenda, agendaFields } from "./agenda-card.js";
-import { field, select, selectDoms, text, check } from "./settings.js";
+import { select, selectDoms } from "./settings.js";
 import { keypad } from "./extras.js";
 import { AIR, airRate } from "./air-quality.js";
 export { AIR_CLASSES } from "./air-quality.js";
@@ -61,7 +61,7 @@ export function peopleCard(p, h) {
 /* =========================================================== security =========================================================== */
 const ALARM_LBL = () => ({ disarmed: t("Uit"), armed_home: t("Thuis"), armed_away: t("Weg"), armed_night: t("Nacht"), armed_vacation: t("Vakantie"), arming: t("Inschakelen…"), pending: t("Wachten…"), triggered: t("ALARM") });
 export function securityCard(p, h) {
-  const alarm = h.alarm, armed = alarm && alarm.state !== "disarmed" && !unavailable(alarm), open = [...h.doorsOpen, ...h.windowsOpen];
+  const alarm = h.alarm, open = [...h.doorsOpen, ...h.windowsOpen];
   const locks = p.rooms.flatMap(r => r.ents.locks), unlocked = locks.filter(e => e.state?.state !== "locked"), cams = p.rooms.flatMap(r => r.ents.cameras);
   const parts = [alarm ? `${t("Alarm")} ${(ALARM_LBL()[alarm.state] || alarm.state).toLowerCase()}` : null, open.length ? `${name(p.hass, open[0])} ${t("open")}${open.length > 1 ? ` +${open.length - 1}` : ""}` : (h.doors.length || h.windows.length) ? t("alles dicht") : null, locks.length ? (unlocked.length ? `${label(p, unlocked[0])} ${t("niet op slot")}` : t("alles op slot")) : null].filter(Boolean);
   const chip = (svg, n, m, warn) => html`<span class=${classMap({ warn })}>${ico(null, svg)}${n}${m != null ? html`<small>/${m}</small>` : nothing}</span>`;
