@@ -10,6 +10,7 @@
 - **Photos and posters keep working after 24 hours:** their signed addresses are renewed after 12.
 - **"Today" statistics keep updating** instead of staying at their first value.
 - **The camera popup no longer freezes after 5 minutes**, and a live card below the fold opens no stream until it is seen.
+- **Live camera on iPhone, iPad and Safari no longer piles up connections.** WebKit never ends an `<img>`'s MJPEG download, whatever is done to the image, so every renewal and every closed camera popup left a stream open, up to Safari's 6 per server, after which other requests to Home Assistant waited too. Each stream now has a small iframe of its own, removed to close it. Closing the camera popup now really ends its stream in Chrome too.
 - **A photo whose signing failed is tried again after a minute**, instead of staying empty for 12 hours.
 - **The music library no longer calls the Supervisor every minute** once the music is not in use.
 

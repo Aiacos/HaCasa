@@ -1,5 +1,6 @@
 // <hcn-cam-snap> live mode: an <img> on an MJPEG stream gets no event when the stream ends or stalls, so the card
 // must renew the stream itself, without a blank moment, and close it when it can't be seen (src/camsnap.js).
+// Runs in WebKit too (iPhone, iPad, Safari), where nothing done to an <img> ends its MJPEG download.
 import { test, expect } from "./fixtures.js";
 
 async function mount(page, { mode = "end", frames = 10, renew = 1500 } = {}) {
@@ -10,7 +11,7 @@ async function mount(page, { mode = "end", frames = 10, renew = 1500 } = {}) {
     c.renew = renew; c.src = "/dev/photos/lake.jpg"; c.stream = `/mjpeg?mode=${mode}&frames=${frames}`; c.live = true;
   }, [mode, frames, renew]);
 }
-const imgs = page => page.evaluate(() => [...document.getElementById("c").shadowRoot.querySelectorAll("img")].map(i => ({ src: i.getAttribute("src"), cls: i.className, w: i.naturalWidth })));
+const imgs = page => page.evaluate(() => [...document.getElementById("c").shadowRoot.querySelectorAll("img, hcn-mjpeg")].map(i => ({ src: i.getAttribute("src"), cls: i.className, w: i.naturalWidth })));
 const shown = async page => (await imgs(page)).filter(i => i.cls !== "next");
 
 test("live stream that ends is renewed and keeps a frame on screen", async ({ page }) => {

@@ -42,9 +42,3 @@
 ## 📚 Docs
 - [ ] Keep `STATUS.md` numbers in step with `npm test` and `npm run perf`
 
-## WebKit (iPhone, iPad, Safari) keeps every MJPEG download open
-Measured 2026-12-24 in Playwright WebKit: removing an `<img>`'s `src`, setting it to `""`, a data GIF or `about:blank`, or removing the element
-does not end its multipart download. Each renewal and each closed camera popup leaves one connection open, up to Safari's 6 per host
-(seen on an iPhone: 6 HA→Frigate streams that only ended when the app went to the background). What does end it in WebKit: removing an
-`<iframe>` that holds the `<img>`, or aborting a `fetch()`. Fix to make: render the live stream in a small srcdoc iframe in `camsnap.js`
-and the popup, removed to close. Tests: run `camsnap.spec.js` and `campopup.spec.js` under WebKit too (4 fail today).

@@ -8,7 +8,7 @@ Branch `aiacos/main` = upstream `main` (v3.2.0) + the fixes below + fork tooling
 |---|---|---|
 | 🐛 Upstream fixes ready | `██████████` 8/8 | 7 `fix/*` + 1 `perf/*` branch, PRs not opened yet (GitHub login pending) |
 | 📮 Upstream PRs / issues | `░░░░░░░░░░` 0/9 (8 PRs, 1 issue) | texts ready, waiting for `gh auth login` |
-| 🧪 Automated tests | `███████░░░` 17 tests | camera stream and popup, smoke, panel lifecycle, photos, music session, rest |
+| 🧪 Automated tests | `███████░░░` 18 tests (+9 in WebKit) | camera stream and popup (Chromium and WebKit), smoke, panel lifecycle, photos, music session, rest |
 | 🔁 Pre-commit and CI | `████████░░` | hook active; fork CI runs once pushed |
 | ⚡ Performance | `███████░░░` | bottleneck found (blur × endless animation); rest mode: 21 → 54 fps |
 | 📚 Docs (STATUS, TODO, CHANGELOG, SECURITY) | `████████░░` | this round |
@@ -18,7 +18,7 @@ Branch `aiacos/main` = upstream `main` (v3.2.0) + the fixes below + fork tooling
 
 | Branch | Effect | Tested by |
 |---|---|---|
-| `fix/camera-live-reconnect` | live camera (cards and popup) no longer freezes after 5 min; no connections left open; nothing opened out of view or behind the screensaver | `tests/camsnap.spec.js`, `tests/campopup.spec.js` |
+| `fix/camera-live-reconnect` | live camera (cards and popup) no longer freezes after 5 min; no connections left open, in WebKit (iPhone, iPad, Safari) too; nothing opened out of view or behind the screensaver | `tests/camsnap.spec.js`, `tests/campopup.spec.js` |
 | `fix/still-behind-screensaver` | no animations under the screensaver | build + smoke |
 | `fix/slideshow-stop-when-removed` | no invisible slideshow after a wake-up | build + smoke |
 | `fix/template-subscriptions-on-disconnect` | a removed panel unsubscribes its templates | `tests/lifecycle.spec.js` |

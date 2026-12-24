@@ -17,6 +17,7 @@
     "tokens:check": "node dev/token-audit.mjs --check",
     "tokens:update": "node dev/token-audit.mjs --update",
     "test": "npm run dev && playwright test",
+    "test:webkit": "npm run dev && docker run --rm --network host --ipc=host -u $(id -u):$(id -g) -e HOME=/tmp -e PW_WEBKIT=1 -e TEST_PORT=${TEST_PORT:-8191} -v \"$PWD\":/w -w /w mcr.microsoft.com/playwright:v1.66.1-noble npx playwright test --project=webkit",
     "check": "npm run i18n:check && npm run tokens:check && npm run dev",
     "prepare": "git config core.hooksPath .githooks || true",
     "perf": "npm run dev && node tests/perf.mjs"

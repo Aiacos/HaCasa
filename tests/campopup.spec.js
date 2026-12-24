@@ -1,34 +1,34 @@
-// The camera popup's live picture: Home Assistant ends a proxied MJPEG stream after 5 minutes and an <img> does not
-// notice, so the popup asks for the stream again every minute. Changing an <img>'s src keeps the old frame until the new
-// one arrives, so there is no blank moment.
+// The camera popup's live picture. Home Assistant ends a proxied MJPEG stream after 5 minutes and the picture does not
+// notice, so the popup shows it through <hcn-cam-snap>, which renews the stream every minute without a blank moment
+// and closes it for good when the popup closes: in Chromium and in WebKit (iPhone, iPad, Safari), where changing or
+// dropping an <img>'s src never ends its download. Runs in WebKit too.
 import { test, expect } from "./fixtures.js";
 
-test("the camera popup renews its live stream every minute, on the same image", async ({ page }) => {
-  await page.clock.install({ time: new Date("2026-12-24T12:00:00") });
+const open = (request, tag) => request.get(`/streams?tag=${tag}`).then(r => r.json()).then(j => j.open);
+const opened = (request, tag) => request.get(`/streams/opened?tag=${tag}`).then(r => r.json()).then(j => j.opened);
+async function popup(page, tag) {
   await page.goto("/dev/index.html?nohint");
-  await page.clock.runFor(5000);
   await expect.poll(() => page.evaluate(() => !!document.querySelector("hacasa-nova")?.shadowRoot?.querySelector(".strip")), { timeout: 20000 }).toBe(true);
-  await page.evaluate(() => { const el = document.querySelector("hacasa-nova"); el.openPopup({ type: "camera", s: el.hass.states["camera.backyard"] }); });
-  await page.clock.runFor(1000);
-  const img = () => page.evaluate(() => { const i = document.querySelector("hacasa-nova").shadowRoot.querySelector(".popup img.stream"); if (!i) return null;
-    i.__id ??= Math.random(); return { src: i.getAttribute("src"), id: i.__id }; });
-  const a = await img();
-  expect(a?.src).toContain("token=");
-  await page.clock.runFor(30e3);
-  expect((await img()).src).toBe(a.src);   // not on every redraw
-  await page.clock.runFor(40e3);
-  const b = await img();
-  expect(b.src).not.toBe(a.src);
-  expect(b.id).toBe(a.id);
+  // a camera of its own, so no card on the page shares its stream; camStream keeps only the path, so the tag is in it
+  await page.evaluate(tag => { const el = document.querySelector("hacasa-nova");
+    el.openPopup({ type: "camera", s: { entity_id: "camera.popup_test", state: "streaming", last_changed: new Date().toISOString(),
+      attributes: { friendly_name: "Popup test", entity_picture: `/mjpeg/stall/100000/${tag}?x=1`, access_token: "abc", supported_features: 0 } } }); }, tag);
+}
+
+test("the camera popup shows a frame and renews its live stream every minute", async ({ page, request }) => {
+  await page.clock.install({ time: new Date("2026-12-24T12:00:00") });
+  await popup(page, "popup-renew");
+  await expect.poll(() => open(request, "popup-renew")).toBe(1);
+  await expect.poll(() => page.evaluate(() => document.querySelector("hacasa-nova").shadowRoot.querySelector(".popup hcn-cam-snap")?.shadowRoot
+    .querySelector("hcn-mjpeg:not(.next)")?.naturalWidth || 0)).toBeGreaterThan(0);
+  await page.clock.runFor(61e3);
+  await expect.poll(() => opened(request, "popup-renew")).toBe(2);   // a new connection…
+  await expect.poll(() => open(request, "popup-renew")).toBe(1);     // …that replaced the old one
 });
 
-test("closing the camera popup ends its stream", async ({ page }) => {
-  // taking an <img> out of the page does not end its MJPEG download (Chromium, WebKit): each popup left one stream open
-  await page.goto("/dev/index.html?nohint");
-  await expect.poll(() => page.evaluate(() => !!document.querySelector("hacasa-nova")?.shadowRoot?.querySelector(".strip")), { timeout: 20000 }).toBe(true);
-  await page.evaluate(() => { const el = document.querySelector("hacasa-nova"); el.openPopup({ type: "camera", s: el.hass.states["camera.backyard"] }); });
-  await expect.poll(() => page.evaluate(() => !!(window.__pimg = document.querySelector("hacasa-nova").shadowRoot.querySelector(".popup img.stream")))).toBe(true);
+test("closing the camera popup ends its stream", async ({ page, request }) => {
+  await popup(page, "popup-close");
+  await expect.poll(() => open(request, "popup-close")).toBe(1);
   await page.evaluate(() => { document.querySelector("hacasa-nova").popup = null; });
-  await expect.poll(() => page.evaluate(() => window.__pimg.isConnected)).toBe(false);
-  expect(await page.evaluate(() => window.__pimg.hasAttribute("src"))).toBe(false);
+  await expect.poll(() => open(request, "popup-close")).toBe(0);
 });
