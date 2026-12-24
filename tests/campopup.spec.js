@@ -21,3 +21,14 @@ test("the camera popup renews its live stream every minute, on the same image", 
   expect(b.src).not.toBe(a.src);
   expect(b.id).toBe(a.id);
 });
+
+test("closing the camera popup ends its stream", async ({ page }) => {
+  // taking an <img> out of the page does not end its MJPEG download (Chromium, WebKit): each popup left one stream open
+  await page.goto("/dev/index.html?nohint");
+  await expect.poll(() => page.evaluate(() => !!document.querySelector("hacasa-nova")?.shadowRoot?.querySelector(".strip")), { timeout: 20000 }).toBe(true);
+  await page.evaluate(() => { const el = document.querySelector("hacasa-nova"); el.openPopup({ type: "camera", s: el.hass.states["camera.backyard"] }); });
+  await expect.poll(() => page.evaluate(() => !!(window.__pimg = document.querySelector("hacasa-nova").shadowRoot.querySelector(".popup img.stream")))).toBe(true);
+  await page.evaluate(() => { document.querySelector("hacasa-nova").popup = null; });
+  await expect.poll(() => page.evaluate(() => window.__pimg.isConnected)).toBe(false);
+  expect(await page.evaluate(() => window.__pimg.hasAttribute("src"))).toBe(false);
+});

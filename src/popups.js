@@ -1,4 +1,5 @@
 // Popup renderers. `pop` is the panel's open popup descriptor {type, ...}; `p` the panel.
+import { ref } from "lit/directives/ref.js";
 import { setupPopup } from "./setup.js";
 import { airflowControls } from "./climate-airflow.js";
 import { t, locale, timeOpts } from "./i18n.js";
@@ -103,6 +104,11 @@ const applianceCapable = (p, id) => { const dev = p.hass.entities?.[id]?.device_
 const tickerSensors = r => { const e = r?.ents; if (!e) return []; const seen = new Set(); return [...e.doors, ...e.windows, ...e.motion, ...e.battery, ...e.media].filter(x => x?.id && !seen.has(x.id) && seen.add(x.id)); };
 /** the draft's state / subtitle / bottom templates for the card form's preview, each rendered once by Home Assistant;
     a field without a template is null (the card's own text), one still rendering or in error is left out (the saved result shows) */
+/** the camera popup's live <img>: taking it out of the page does not end its MJPEG download (Chromium, WebKit), so every
+ *  popup left a stream open until the browser collected it. When the popup's image goes, its src is dropped. */
+let streamEl = null;
+const endStream = el => { if (el) { streamEl = el; return; } if (streamEl) { streamEl.removeAttribute("src"); streamEl = null; } };
+
 export function previewTemplates(p, id, draft) {
   if (p._pvTplFor !== id) { p._pvTplFor = id; p._pvTpl = new Map(); }
   const out = {}, conn = p.hass?.connection;
@@ -600,7 +606,7 @@ export function renderPopup(p, pop) {
           ${li("mdi:tune", t("Kaart instellen"), "", { sub: t("naam, live beeld, verbergen"), onclick: () => p.openCardForm(pop) })}
           ${li("mdi:open-in-new", t("Openen in Home Assistant"), "", { sub: s.entity_id, onclick: () => { p.popup = null; p.moreInfo(s.entity_id); } })}</ul>`
         : pop.form ? cardForm(p, pop)
-        : html`${haPlayer ? html`<ha-camera-stream class="stream" .hass=${hass} .stateObj=${s} controls muted></ha-camera-stream>` : src ? html`<img class="stream" src=${src} alt="" @error=${() => { if (!pop.imgErr && p.popup === pop) p.popup = { ...pop, imgErr: true }; }}>` : html`<div class="sub">${t("Geen beeld beschikbaar")}</div>`}
+        : html`${haPlayer ? html`<ha-camera-stream class="stream" .hass=${hass} .stateObj=${s} controls muted></ha-camera-stream>` : src ? html`<img class="stream" ${ref(endStream)} src=${src} alt="" @error=${() => { if (!pop.imgErr && p.popup === pop) p.popup = { ...pop, imgErr: true }; }}>` : html`<div class="sub">${t("Geen beeld beschikbaar")}</div>`}
           <div class="sub" style="margin-top:10px">${s.state === "recording" ? t("Neemt op") : s.state === "streaming" ? t("Live") : t("Inactief")} · ${relTime(s.last_changed)}${pop.by ? " · " + t("geopend door {by}", { by: pop.by }) : ""}</div>
           ${evIds.length ? html`<div class="prow" style="margin-top:18px"><span>${t("Beweging laatste 24 uur")}</span><b>${pop.events ? pop.events.length + "×" : "…"}</b></div>${pop.events ? timeline(pop.events, "motion") : nothing}` : nothing}`;
       return html`<div class="popup wide"><h2>${label(p, { id: s.entity_id, state: s })} ${hbtns(p, pop)}</h2>${body}</div>`;
