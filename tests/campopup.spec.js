@@ -6,6 +6,8 @@ import { test, expect } from "./fixtures.js";
 
 const open = (request, tag) => request.get(`/streams?tag=${tag}`).then(r => r.json()).then(j => j.open);
 const opened = (request, tag) => request.get(`/streams/opened?tag=${tag}`).then(r => r.json()).then(j => j.opened);
+// tests run in parallel, Chromium and WebKit together, against one server: each test has a tag of its own
+const uid = (name, info) => `${name}-${info.project.name}-${info.repeatEachIndex}-${Math.random().toString(36).slice(2, 8)}`;
 async function popup(page, tag) {
   await page.goto("/dev/index.html?nohint");
   await expect.poll(() => page.evaluate(() => !!document.querySelector("hacasa-nova")?.shadowRoot?.querySelector(".strip")), { timeout: 20000 }).toBe(true);
@@ -15,20 +17,22 @@ async function popup(page, tag) {
       attributes: { friendly_name: "Popup test", entity_picture: `/mjpeg/stall/100000/${tag}?x=1`, access_token: "abc", supported_features: 0 } } }); }, tag);
 }
 
-test("the camera popup shows a frame and renews its live stream every minute", async ({ page, request }) => {
+test("the camera popup shows a frame and renews its live stream every minute", async ({ page, request }, info) => {
+  const tag = uid("popup-renew", info);
   await page.clock.install({ time: new Date("2026-12-24T12:00:00") });
-  await popup(page, "popup-renew");
-  await expect.poll(() => open(request, "popup-renew")).toBe(1);
+  await popup(page, tag);
+  await expect.poll(() => open(request, tag)).toBe(1);
   await expect.poll(() => page.evaluate(() => document.querySelector("hacasa-nova").shadowRoot.querySelector(".popup hcn-cam-snap")?.shadowRoot
     .querySelector("hcn-mjpeg:not(.next)")?.naturalWidth || 0)).toBeGreaterThan(0);
   await page.clock.runFor(61e3);
-  await expect.poll(() => opened(request, "popup-renew")).toBe(2);   // a new connection…
-  await expect.poll(() => open(request, "popup-renew")).toBe(1);     // …that replaced the old one
+  await expect.poll(() => opened(request, tag)).toBe(2);   // a new connection…
+  await expect.poll(() => open(request, tag)).toBe(1);     // …that replaced the old one
 });
 
-test("closing the camera popup ends its stream", async ({ page, request }) => {
-  await popup(page, "popup-close");
-  await expect.poll(() => open(request, "popup-close")).toBe(1);
+test("closing the camera popup ends its stream", async ({ page, request }, info) => {
+  const tag = uid("popup-close", info);
+  await popup(page, tag);
+  await expect.poll(() => open(request, tag)).toBe(1);
   await page.evaluate(() => { document.querySelector("hacasa-nova").popup = null; });
-  await expect.poll(() => open(request, "popup-close")).toBe(0);
+  await expect.poll(() => open(request, tag)).toBe(0);
 });
