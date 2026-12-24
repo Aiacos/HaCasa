@@ -1,24 +1,14 @@
 // Signed photo addresses (src/integrations/photolib.js): renewed after 12 h, and a failed signing is tried again soon
 // instead of leaving the picture empty until the next renewal. Runs the module itself, bundled for the browser.
 import { test, expect } from "./fixtures.js";
-import { build } from "esbuild";
+import { bundle, loadModule } from "./bundle.js";
 
 let code;
-test.beforeAll(async () => {
-  // build.mjs makes the hcn:* modules (icons, languages, fonts); they are not needed here
-  const stubs = { name: "stubs", setup(b) { b.onResolve({ filter: /^hcn:/ }, a => ({ path: a.path, namespace: "stub" }));
-    b.onLoad({ filter: /.*/, namespace: "stub" }, a => ({ contents: a.path === "hcn:langs" ? "export default { en: { meta: { name: \"English\", locale: \"en-GB\" }, default: {} } };" : "export default {}; export const TAGS = {};", loader: "js" })); } };
-  const r = await build({ entryPoints: ["src/integrations/photolib.js"], bundle: true, format: "esm", write: false, logLevel: "silent", plugins: [stubs],
-    define: { __VERSION__: '"test"', __SUFFIX__: '""' } });
-  code = r.outputFiles[0].text;
-});
+test.beforeAll(async () => { code = await bundle("src/integrations/photolib.js"); });
 
 async function load(page) {
-  await page.clock.install({ time: new Date("2026-12-24T12:00:00") });
-  await page.goto("/tests/cam.html");
-  await page.route("**/photolib-under-test.js", r => r.fulfill({ contentType: "text/javascript", body: code }));
+  await loadModule(page, code);
   await page.evaluate(async () => {
-    window.lib = await import("/photolib-under-test.js");
     window.calls = []; window.fail = 0;
     window.p = { config: {}, requestUpdate() {}, hass: { callWS: async m => { window.calls.push(m.type);
       if (window.fail > 0) { window.fail--; throw new Error("offline"); }
