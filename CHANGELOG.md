@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased (Aiacos fork)
+
+### 🐛 Fixes (also sent upstream)
+- **Live camera no longer freezes after 5 minutes.** The stream is renewed every minute without a blank frame; streams it is done with are really closed (Chromium keeps an `<img>`'s MJPEG download going after the image is removed).
+- **Nothing works for nothing behind the screensaver:** camera cards, the moving background, the page weather and the holiday garland and hat stop while it is on.
+- **A photo slideshow stops for good when it is removed.**
+- **A removed panel unsubscribes its template subscriptions.**
+- **Photos and posters keep working after 24 hours:** their signed addresses are renewed after 12.
+- **"Today" statistics keep updating** instead of staying at their first value.
+
+### 🧪 Tooling (fork only)
+- Playwright tests on the real bundle (`npm test`), a pre-commit hook (`.githooks/pre-commit`), fork CI (`.github/workflows/fork-tests.yml`) and a render measurement (`npm run perf`).
+- `CLAUDE.md` (engineering constitution), `STATUS.md`, `TODO.md`.
+
 ## 3.2.0
 
 Everything from the fourteen betas below, plus the changes since beta.14. Coming from 3.1, two things to know:
