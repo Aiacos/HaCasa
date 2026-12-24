@@ -4,13 +4,9 @@ import { chromium } from "@playwright/test";
 import { start } from "./server.mjs";
 const CASES = {
   baseline: "",
-  "no backdrop blur": "*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}",
-  "no filter blur": "*,*::before,*::after{filter:none!important}",
-  "no animations": "*,*::before,*::after{animation-play-state:paused!important;transition:none!important}",
-  "no holiday decorations": "hcn-fest,hcn-festrow{display:none!important}",
-  "no page weather": ".pwx{display:none!important}",
-  "no live landscape": "hcn-abs,hcn-planes{display:none!important}",
-  "no box-shadow": "*,*::before,*::after{box-shadow:none!important}",
+  "animations paused only": "*,*::before,*::after{animation-play-state:paused!important}",
+  "transitions off only": "*,*::before,*::after{transition:none!important}",
+  "weather icons + sky paused": "[class*=w-],[class*=w-] *,.sky,.sky *,.sky::before,.sky::after{animation-play-state:paused!important}",
 };
 const server = await start(); const browser = await chromium.launch(); const out = {};
 for (const [name, css] of Object.entries(CASES)) {
@@ -19,7 +15,7 @@ for (const [name, css] of Object.entries(CASES)) {
   await page.waitForFunction(() => document.querySelector("hacasa-nova")?.shadowRoot?.querySelector(".strip"), null, { timeout: 30000 });
   await page.waitForTimeout(2000);
   out[name] = await page.evaluate(css => new Promise(done => {
-    const inject = root => { if (css) { const s = document.createElement("style"); s.textContent = css; (root.head || root).appendChild(s); }
+    const inject = root => { if (!root.querySelectorAll) return; if (css) { const s = document.createElement("style"); s.textContent = css; (root.head || root).appendChild(s); }
       for (const el of root.querySelectorAll("*")) if (el.shadowRoot) inject(el.shadowRoot); };
     inject(document); setInterval(() => inject(document), 1000);   // elements that appear later
     let frames = 0, slow = 0, last = performance.now(); const t0 = last;
