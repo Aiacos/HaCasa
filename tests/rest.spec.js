@@ -28,3 +28,13 @@ test("decorative motion stops at rest and starts again on a touch", async ({ pag
   await expect.poll(() => running(page)).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.querySelector("hacasa-nova").classList.contains("rest"))).toBe(false);
 });
+
+test("at rest the weather card's drifting clouds fade out instead of stopping over its text", async ({ page }) => {
+  await open(page);
+  await page.mouse.move(600, 300);
+  await expect.poll(() => page.evaluate(() => document.querySelector("hacasa-nova").classList.contains("rest")), { timeout: 15000 }).toBe(true);
+  await page.waitForTimeout(1500);
+  const shown = await page.evaluate(() => [...document.querySelector("hacasa-nova").shadowRoot.querySelectorAll(".card .sky :is(.sk-cl,.sk-sb)")].map(e => +getComputedStyle(e).opacity));
+  expect(shown.length).toBeGreaterThan(0);
+  expect(Math.max(...shown)).toBe(0);
+});
