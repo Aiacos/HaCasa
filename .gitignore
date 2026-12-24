@@ -17,3 +17,5 @@ deploy.local.json
 
 # agent scratch (plans workspaces)
 .superpowers/
+test-results/
+playwright-report/
