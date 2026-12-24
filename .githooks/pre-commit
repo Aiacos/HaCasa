@@ -1,16 +1,16 @@
 #!/bin/sh
 # Runs before every commit (enabled by `npm install`, see "prepare" in package.json).
 # Translations, theme tokens and the build always; the browser tests when source or tests change. The checks run on
-# what is staged: changes that are not part of the commit are set aside meanwhile (git stash --keep-index).
+# exactly what is staged, in a temporary copy of the index, so the working tree is never touched.
 set -e
 staged=$(git diff --cached --name-only)
 [ -z "$staged" ] && exit 0
-stashed=0
-if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
-  git stash push -q --keep-index --include-untracked -m "pre-commit: not staged" && stashed=1
-fi
-restore() { [ $stashed = 1 ] && git stash pop -q; }
-trap restore EXIT
+root=$(git rev-parse --show-toplevel)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/hacasa-precommit.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+git checkout-index -a --prefix="$tmp/"
+ln -s "$root/node_modules" "$tmp/node_modules"
+cd "$tmp"
 echo "pre-commit: i18n, tokens, build"
 npm run -s check
 if echo "$staged" | grep -qE '^(src/|tests/|dev/|build\.mjs|playwright\.config\.js|package)'; then
