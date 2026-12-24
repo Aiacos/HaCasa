@@ -59,3 +59,14 @@ test("a stream that never sends a frame is not renewed into a pile of connection
   const open = (await request.get("/streams").then(r => r.json())).open;
   expect(open).toBeLessThanOrEqual(2);
 });
+
+test("a live card out of view never opens a stream", async ({ page, request }) => {
+  await page.goto("/tests/cam.html");
+  await page.waitForFunction(() => window.ready);
+  await page.evaluate(() => {   // a card rendered below the fold, as in a long room page
+    const box = document.createElement("div"); box.style.cssText = "position:relative;width:320px;height:240px;margin-top:3000px";
+    const c = document.createElement("hcn-cam-snap"); c.src = "/dev/photos/lake.jpg"; c.stream = "/mjpeg?mode=stall&frames=1000&tag=offscreen"; c.live = true;
+    box.append(c); document.body.append(box); });
+  await page.waitForTimeout(800);
+  expect((await request.get("/streams/opened?tag=offscreen").then(r => r.json())).opened).toBe(0);
+});

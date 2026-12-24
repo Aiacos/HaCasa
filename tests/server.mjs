@@ -13,10 +13,12 @@ const FRAME = await readFile(join(ROOT, "dev/photos/lake.jpg"));
 
 /** open MJPEG responses, so a test can see how many connections the page holds */
 export const streams = new Set();
+const opened = new Map();   // streams ever opened, per ?tag= (a test that must open none uses its own tag)
 
 function mjpeg(req, res, q) {
   const frames = Number(q.get("frames") || 10), mode = q.get("mode") || "end";
   res.writeHead(200, { "Content-Type": "multipart/x-mixed-replace;boundary=frame", "Cache-Control": "no-store" });
+  const tag = q.get("tag") || ""; opened.set(tag, (opened.get(tag) || 0) + 1);
   streams.add(res); res.on("close", () => streams.delete(res));
   let n = 0;
   const t = setInterval(() => {
@@ -30,6 +32,7 @@ export function start(port = 0) {
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     if (url.pathname === "/mjpeg") return mjpeg(req, res, url.searchParams);
+    if (url.pathname === "/streams/opened") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ opened: opened.get(url.searchParams.get("tag") || "") || 0 })); }
     if (url.pathname === "/streams") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ open: streams.size })); }
     const path = normalize(join(ROOT, decodeURIComponent(url.pathname)));
     if (!path.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
