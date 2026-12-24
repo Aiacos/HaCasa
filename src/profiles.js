@@ -185,8 +185,6 @@ export async function applyToAll(hass, key, changes, writeOwn) {
 export const personalChanges = list => list.filter(c => !isHouse(c.path) && !OWN.has(c.path[0]));
 /** does "save for everyone" do anything for the others with these changes? */
 export const sharedChanges = list => list.some(c => !OWN.has(c.path[0]));
-/** is there anyone else to apply changes to? */
-export const othersExist = () => (PEOPLE || []).length > 1;
 /** someone's profile as a copy of yours (the person switch: "start from my dashboard") */
 export async function copyMineTo(hass, key, id) {
   const fresh = (await hass.callWS({ type: "frontend/get_system_data", key: key + "_users" }))?.value;

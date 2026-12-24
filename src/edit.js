@@ -12,12 +12,10 @@ import { cardFor, homeCards, findCard, anyIco, cardCfg, actionCard, showsByItsel
 import { GRAPH_HOURS } from "./graph.js";
 import { newAgendaKey, allCalendars } from "./agenda-card.js";
 import { iconInput } from "./iconpicker.js";
-import { options, entityIds, numericIds, serviceNames } from "./lists.js";
+import { options, entityIds, serviceNames } from "./lists.js";
 import { inSide, peek, commitAdd } from "./addpanel.js";
 
 export const canEdit = p => !!p.hass?.user?.is_admin;
-/** entity domains that have a card */
-export const ADD_DOMAINS = ["light", "switch", "input_boolean", "fan", "lock", "cover", "climate", "media_player", "vacuum", "humidifier", "camera", "binary_sensor", "sensor"];
 const DOM_ICON = { light: "mdi:lightbulb-outline", switch: "mdi:power-socket-eu", input_boolean: "mdi:toggle-switch-outline", media_player: "mdi:speaker", cover: "mdi:window-shutter", climate: "mdi:thermostat", fan: "mdi:fan", lock: "mdi:lock-outline", vacuum: "mdi:robot-vacuum", humidifier: "mdi:air-humidifier", camera: "mdi:cctv", binary_sensor: "mdi:radiobox-marked", sensor: "mdi:gauge" };
 /** keys of cards the panel makes itself (not an entity, device or template instance) */
 export const isBuiltin = key => !key.includes(".") && !key.startsWith("device:") && !key.startsWith("tpl:");
@@ -25,7 +23,6 @@ export const isBuiltin = key => !key.includes(".") && !key.startsWith("device:")
 export const TPL_ASK = [["state", "Tekst"], ["label", "Label"], ["visible", "Zichtbaar (voorwaarde)"]];
 /** what a group can contain: lights, switches, fans and the switch of an appliance, across all rooms */
 export const groupCandidates = (p, kind = "plug") => p.rooms.flatMap(r => (kind === "light" ? r.ents.lights : [...r.ents.switches, ...r.ents.fans, ...r.ents.appliances.filter(a => a.switch).map(a => a.switch)]).map(e => ({ id: e.id, name: `${r.name} · ${e.state?.attributes?.friendly_name || e.id}` })));
-export const graphCandidates = p => numericIds(p.hass);
 export const hoursLabel = n => n % 24 ? t("{n} uur", { n }) : n === 24 ? t("24 uur") : t("{n} dagen", { n: n / 24 });
 
 /* ---------- the strip in edit mode ---------- */

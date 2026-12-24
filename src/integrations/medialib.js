@@ -405,8 +405,6 @@ export function mlibSel(p) {
   const s = p._mlSel || {}, cur = list.find(e => keyOf(e.x) === s.k) || (s.k && all.find(e => keyOf(e.x) === s.k)) || list[0] || null;
   return { src, all, list, f, gi: cur?.gi ?? -1, ii: cur?.ii ?? -1, x: cur?.x || null };
 }
-/** the page background: the backdrop of that title, like a room photo */
-export function mlibBg(p) { const x = mlibSel(p)?.x || null; return x ? x.fanart || x.poster || "" : ""; }
 
 /** "Play" and the device it goes to (a select over the pill); no device: a hint to open the Jellyfin app */
 export function playPills(p, x) {
