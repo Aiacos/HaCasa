@@ -9,9 +9,16 @@
 - **A removed panel unsubscribes its template subscriptions.**
 - **Photos and posters keep working after 24 hours:** their signed addresses are renewed after 12.
 - **"Today" statistics keep updating** instead of staying at their first value.
+- **The camera popup no longer freezes after 5 minutes**, and a live card below the fold opens no stream until it is seen.
+- **A photo whose signing failed is tried again after a minute**, instead of staying empty for 12 hours.
+- **The music library no longer calls the Supervisor every minute** once the music is not in use.
+
+### ⚡ Performance (also sent upstream)
+- **Rest:** after a minute without a touch the decorative motion (weather icons, sky, holiday decorations, moving backgrounds) stops where it is, and a touch starts it again. Mock home 21 → 54 fps; on the wall tablet the app's CPU halves.
 
 ### 🧪 Tooling (fork only)
-- Playwright tests on the real bundle (`npm test`), a pre-commit hook (`.githooks/pre-commit`), fork CI (`.github/workflows/fork-tests.yml`) and a render measurement (`npm run perf`).
+- Playwright tests on the real bundle (`npm test`, 17 tests), a pre-commit hook that checks exactly what is staged (`.githooks/pre-commit`), fork CI (`.github/workflows/fork-tests.yml`), a render measurement (`npm run perf`) and a cost breakdown (`node tests/ablate.mjs`).
+- Cleanup: unused imports and dead code found by ESLint.
 - `CLAUDE.md` (engineering constitution), `STATUS.md`, `TODO.md`.
 
 ## 3.2.0
