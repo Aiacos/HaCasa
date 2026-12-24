@@ -9,6 +9,9 @@
 - [ ] Music library ingress keepalive never cleared (`src/integrations/musiclib.js` `newSession`): issue drafted
 - [ ] `applyParts` and `stripEnd` run on every hass update (`src/panel.js` `updated`): issue drafted
 
+## 🔎 To investigate
+- [ ] Wall panel (Android WebView): now and then 3–6 extra camera streams open for 20–110 s and close together. Seen with the original 3.2.0 bundle too (Frigate log 2026-12-24 20:19:51), so not caused by the renewal; source not found yet
+
 ## 🧪 Tests
 - [ ] Screensaver: camera cards and `hcn-abs` stop while idle and start on wake
 - [ ] Slideshow: a removed `<hcn-slides>` loads no more photos
