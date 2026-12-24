@@ -1,0 +1,12 @@
+#!/bin/sh
+# Runs before every commit (enabled by `npm install`, see "prepare" in package.json).
+# Translations, theme tokens and the build always; the browser tests when source or tests change.
+set -e
+staged=$(git diff --cached --name-only)
+[ -z "$staged" ] && exit 0
+echo "pre-commit: i18n, tokens, build"
+npm run -s check
+if echo "$staged" | grep -qE '^(src/|tests/|dev/|build\.mjs|playwright\.config\.js|package)'; then
+  echo "pre-commit: browser tests"
+  npx playwright test --reporter=line
+fi

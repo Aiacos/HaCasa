@@ -17,7 +17,9 @@
     "tokens:check": "node dev/token-audit.mjs --check",
     "tokens:update": "node dev/token-audit.mjs --update",
     "test": "npm run dev && playwright test",
-    "check": "npm run i18n:check && npm run tokens:check && npm run dev"
+    "check": "npm run i18n:check && npm run tokens:check && npm run dev",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "perf": "npm run dev && node tests/perf.mjs"
   },
   "dependencies": {
     "lit": "^3.2.1"
